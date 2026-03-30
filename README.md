@@ -1,4 +1,4 @@
-# FurinaIndex - 极客范儿的浏览器全栈主页 🚀
+# 极客终端 🚀
 
 [![Vercel Deployment](https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel)](https://vercel.com)
 [![Vue 3](https://img.shields.io/badge/Vue-3.x-4fc08d?logo=vue.js)](https://vuejs.org/)
@@ -10,6 +10,8 @@
 [English](./README_EN.md) | 中文
 
  本项目是一个基于 **Vue 3 + Vite + Node.js (Express) + MySQL** 打造的极客风格浏览器主页。它将传统的图形化界面抽象为**交互式终端**，通过简单的命令即可高效完成搜索、翻译、听歌、任务管理等日常操作。
+
+> [体验地址](https://idx.furinaluna.top) 
 
 > **项目亮点**：全栈 Serverless 架构，支持一键部署至 Vercel，接入云端 MySQL，实现数据的云端持久化。
 
