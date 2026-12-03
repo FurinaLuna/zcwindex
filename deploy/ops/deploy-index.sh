@@ -23,14 +23,22 @@ GIT="git"
 if [ "$(id -u)" = "0" ] && id deploy >/dev/null 2>&1; then
   GIT="sudo -n -u deploy git"
 fi
+# 目录属主是 deploy，避免 git 的 dubious ownership 检查
+$GIT config --global --add safe.directory "$ROOT" >/dev/null 2>&1 || true
+fetched=0
 for attempt in 1 2 3; do
   if $GIT fetch --prune origin && $GIT reset --hard origin/main; then
+    fetched=1
     break
   fi
   echo "  git 网络失败，第 $attempt 次重试…"
   sleep 5
 done
-$GIT log --oneline -1
+if [ "$fetched" != "1" ]; then
+  echo "FAIL: 拉取代码失败（检查服务器到 GitHub 的网络），已中止，避免构建旧代码"
+  exit 1
+fi
+echo "当前部署提交：$($GIT log --oneline -1)"
 
 echo "[2/4] 构建镜像"
 "${COMPOSE[@]}" build
