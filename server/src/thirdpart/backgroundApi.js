@@ -32,7 +32,7 @@ async function isImageAlive(url) {
     return false;
   }
   try {
-    const res = await http.head(url, { timeout: 5000, maxRedirects: 3 });
+    const res = await http.head(url, { timeout: 3000, maxRedirects: 3 });
     const type = String(res.headers["content-type"] || "");
     return res.status === 200 && type.startsWith("image/");
   } catch (e) {
@@ -116,7 +116,10 @@ async function refillPool() {
   for (const batch of batches) {
     try {
       const urls = await batch();
-      const fresh = urls.filter((url) => url && !pool.includes(url));
+      const trusted = batch !== fetchCdnBatch;
+      const fresh = urls
+        .filter((url) => url && !pool.some((item) => item.url === url))
+        .map((url) => ({ url, trusted }));
       if (fresh.length) {
         pool.push(...shuffle(fresh));
         poolFetchedAt = Date.now();
@@ -141,9 +144,9 @@ async function getRandomBackground() {
         return null;
       }
     }
-    const url = pool.pop();
-    if (await isImageAlive(url)) {
-      return url;
+    const item = pool.pop();
+    if (item.trusted || (await isImageAlive(item.url))) {
+      return item.url;
     }
   }
   return null;
