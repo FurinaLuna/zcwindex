@@ -25,6 +25,7 @@ const backgroundCommand: CommandType = {
     const { setBackground } = useTerminalConfigStore();
     if (!url) {
       // 随机获取壁纸
+      terminal.writeTextResult("正在挑选一张二次元壁纸…");
       const res: any = await myAxios.post("/background/get/random");
       const base = res?.data;
       if (!base || typeof base !== "string") {

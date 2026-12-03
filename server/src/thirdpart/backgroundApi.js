@@ -149,6 +149,11 @@ async function getRandomBackground() {
   return null;
 }
 
+// 启动后预热图片池（失败不影响服务，首次请求会再补）
+setTimeout(() => {
+  refillPool().catch((e) => console.warn("background pool warmup failed:", e && e.message));
+}, 3000);
+
 module.exports = {
   getRandomBackground,
 };
