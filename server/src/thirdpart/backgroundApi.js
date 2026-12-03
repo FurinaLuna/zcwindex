@@ -40,6 +40,18 @@ async function isImageAlive(url) {
   }
 }
 
+/** 公开站点用的敏感标签黑名单（r18=0 仍可能有擦边图） */
+const SENSITIVE_TAGS = [
+  "lingerie", "underwear", "panties", "bikini", "swimsuit", "cleavage",
+  "nude", "topless", "bra", "see-through", "wet clothes", "bondage", "pov", "bed",
+];
+
+function hasSensitiveTag(item) {
+  const tags = Array.isArray(item.tags) ? item.tags : [];
+  const text = (tags.join(",") + "," + String(item.title || "")).toLowerCase();
+  return SENSITIVE_TAGS.some((tag) => text.includes(tag));
+}
+
 /**
  * Lolicon（Pixiv 图库，数量大、画质高；R18 已过滤、排除 AI），一次取一批
  * @return {Promise<string[]>}
@@ -53,7 +65,7 @@ async function fetchLoliconBatch() {
     throw new Error("lolicon: " + body.error);
   }
   const list = Array.isArray(body.data) ? body.data : [];
-  const withUrl = list.filter((item) => item && item.urls && item.urls.regular);
+  const withUrl = list.filter((item) => item && item.urls && item.urls.regular && !hasSensitiveTag(item));
   const wide = withUrl.filter((item) => item.width >= 1200 && item.width >= item.height * 1.05);
   const squarish = withUrl.filter((item) => item.width >= 1000 && item.width >= item.height);
   const chosen = wide.length >= 3 ? wide : squarish.length ? squarish : withUrl;
