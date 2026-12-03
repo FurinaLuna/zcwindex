@@ -1,6 +1,31 @@
-# FurinaIndex 部署：与博客共用 docker 网络，由博客的 nginx 统一对外。
+# FurinaIndex 部署：独立一套 MySQL + api + web，与博客完全解耦。
+# 只有 index-web 接入 edge-net，由 edge 容器按域名把 cli.furinaluna.top 转发进来。
 # 用法：docker compose -f deploy/docker-compose.yml --env-file deploy/index.env up -d --build
 services:
+  index-db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${INDEX_DB_ROOT_PASSWORD:?index.env missing INDEX_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-furina_index}
+      MYSQL_USER: ${DB_USER:-furina_index}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?index.env missing DB_PASSWORD}
+    volumes:
+      - index-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    networks: [index]
+
   index-api:
     build:
       context: ..
@@ -8,9 +33,14 @@ services:
       target: api
     env_file:
       - index.env
+    environment:
+      DB_HOST: index-db
+      DB_PORT: "3306"
     restart: unless-stopped
-    networks:
-      - luna-blog_luna
+    depends_on:
+      index-db:
+        condition: service_healthy
+    networks: [index]
     healthcheck:
       test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:7345/api/user/current',r=>process.exit(0)).on('error',()=>process.exit(1))\""]
       interval: 30s
@@ -26,9 +56,15 @@ services:
     depends_on:
       - index-api
     restart: unless-stopped
-    networks:
-      - luna-blog_luna
+    networks: [index, edge]
+
+volumes:
+  index-mysql-data:
 
 networks:
-  luna-blog_luna:
+  index:
+    driver: bridge
+  # 与 edge 容器共用的边缘网络（由博客那边创建：docker network create edge-net）
+  edge:
     external: true
+    name: edge-net
