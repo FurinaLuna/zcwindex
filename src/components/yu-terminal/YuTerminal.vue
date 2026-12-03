@@ -421,6 +421,10 @@ onMounted(() => {
       `Author <a href="//github.com/Furinaluna" target="_blank">Furinaluna</a>` +
         `: please input 'help' to enjoy`
     );
+    terminal.writeTextOutput(`输入 'bg' 可以切换背景图片，快速开始吧！`);
+    terminal.writeTextOutput(
+      ` <a href="https://beian.miit.gov.cn/" target="_blank">赣ICP备2026033390号-1</a>`
+    );
     terminal.writeTextOutput("<br/>");
   }
 });
