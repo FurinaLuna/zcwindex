@@ -37,12 +37,24 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/index.env up -d
 
 ## 日常更新
 
+**推荐：直接 `git push`。** GitHub Actions（`.github/workflows/deploy-index.yml`）自动构建 api/web 镜像推到 GHCR，再 SSH 到服务器执行：
+
 ```bash
-sudo bash /var/www/luna-blog/index-src/deploy/ops/deploy-index.sh
+sudo bash /var/www/luna-blog/index-src/deploy/ops/deploy-index.sh <tag>
 ```
 
-脚本会：拉 `origin/main` → 重建镜像 → 只重启 `index-api` / `index-web` → 健康检查。
-`index-db` 不动，数据不会丢；`edge` 不用动，域名转发一直接在。
+流程：拉取缺的镜像（退避重试）→ 写 `deploy/images.env` → 只重启 `index-api` / `index-web` → 健康检查失败自动回滚上一组镜像。`index-db` 不动，数据不会丢；`edge` 不用动。
+
+**手动 / 应急（不依赖 CI）：**
+
+```bash
+ssh ubuntu@43.143.72.12
+cd /var/www/luna-blog/index-src
+sudo -u deploy git pull
+sudo bash deploy/ops/deploy-index.sh      # 不带参数 = 在服务器就地构建
+```
+
+两种方式都只影响 `index-api` / `index-web`，部署过程中约 5–15 秒 502。
 
 ## 配置
 
