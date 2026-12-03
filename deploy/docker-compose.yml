@@ -10,7 +10,7 @@ services:
       - index.env
     restart: unless-stopped
     networks:
-      - luna-blog_default
+      - luna-blog_luna
     healthcheck:
       test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:7345/api/user/current',r=>process.exit(0)).on('error',()=>process.exit(1))\""]
       interval: 30s
@@ -27,8 +27,8 @@ services:
       - index-api
     restart: unless-stopped
     networks:
-      - luna-blog_default
+      - luna-blog_luna
 
 networks:
-  luna-blog_default:
+  luna-blog_luna:
     external: true
