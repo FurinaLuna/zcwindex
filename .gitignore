@@ -30,3 +30,4 @@ dist-ssr
 
 # 部署配置（含数据库密码）
 deploy/index.env
+package-lock.json
