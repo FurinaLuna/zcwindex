@@ -44,6 +44,7 @@ async function isImageAlive(url) {
 const SENSITIVE_TAGS = [
   "lingerie", "underwear", "panties", "bikini", "swimsuit", "cleavage",
   "nude", "topless", "bra", "see-through", "wet clothes", "bondage", "pov", "bed",
+  "leotard", "ass", "thighs", "lying",
 ];
 
 function hasSensitiveTag(item) {
@@ -128,17 +129,18 @@ async function fetchCdnBatch() {
  * @return {Promise<void>}
  */
 async function refillPool() {
+  // Safebooru 有强制的 rating:safe，适合放在公开展示站点的第一位
   const batches = [
+    fetchSafebooruBatch,
     async () => {
       // Lolicon 有频率限制，失败等几秒再试一次
       try {
         return await fetchLoliconBatch();
       } catch (e) {
-        await new Promise((resolve) => setTimeout(resolve, 4000));
+        await new Promise((resolve) => setTimeout(resolve, 3000));
         return fetchLoliconBatch();
       }
     },
-    fetchSafebooruBatch,
     fetchCdnBatch,
   ];
   for (const batch of batches) {
