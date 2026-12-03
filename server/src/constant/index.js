@@ -2,7 +2,7 @@
  * 网站域名
  * @type {string}
  */
-const WEB_HOST = "https://idx.furinaluna.top";
+const WEB_HOST = "https://cli.furinaluna.top";
 
 /**
  * 查询简略用户信息需要的字段

@@ -27,6 +27,7 @@ services:
     networks: [index]
 
   index-api:
+    image: ${INDEX_API_IMAGE:-deploy-index-api:local}
     build:
       context: ..
       dockerfile: Dockerfile
@@ -49,6 +50,7 @@ services:
       start_period: 30s
 
   index-web:
+    image: ${INDEX_WEB_IMAGE:-deploy-index-web:local}
     build:
       context: ..
       dockerfile: Dockerfile
