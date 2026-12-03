@@ -37,15 +37,22 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/index.env up -d
 
 ## 日常更新
 
-**推荐：直接 `git push`。** GitHub Actions（`.github/workflows/deploy-index.yml`）自动构建 api/web 镜像推到 GHCR，再 SSH 到服务器执行：
+**推荐：直接 `git push`。** 服务器上有一个 systemd timer（`luna-index-autodeploy.timer`），每 2 分钟检查一次 `origin/main`：
 
-```bash
-sudo bash /var/www/luna-blog/index-src/deploy/ops/deploy-index.sh <tag>
+```text
+push → 服务器 fetch 发现新提交 → 就地构建镜像 → 滚动重启 index-api / index-web → 健康检查
 ```
 
-流程：拉取缺的镜像（退避重试）→ 写 `deploy/images.env` → 只重启 `index-api` / `index-web` → 健康检查失败自动回滚上一组镜像。`index-db` 不动，数据不会丢；`edge` 不用动。
+不需要在 GitHub 里配置任何密钥（SSH key / GHCR token 都不需要）。最多 2 分钟后自动上线，构建失败时旧容器继续跑、不会把站点弄挂。
 
-**手动 / 应急（不依赖 CI）：**
+查看自动部署状态：
+
+```bash
+sudo systemctl list-timers luna-index-autodeploy.timer
+sudo journalctl -u luna-index-autodeploy.service -n 50 --no-pager
+```
+
+**手动 / 应急（与自动部署等价）：**
 
 ```bash
 ssh ubuntu@43.143.72.12
@@ -54,7 +61,7 @@ sudo -u deploy git pull
 sudo bash deploy/ops/deploy-index.sh      # 不带参数 = 在服务器就地构建
 ```
 
-两种方式都只影响 `index-api` / `index-web`，部署过程中约 5–15 秒 502。
+部署过程只影响 `index-api` / `index-web`，中间约 5–15 秒 502；`index-db` 不动，数据不会丢；`edge` 不用动。
 
 ## 配置
 

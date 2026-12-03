@@ -1,0 +1,12 @@
+[Unit]
+Description=FurinaIndex auto deploy (poll origin/main and rebuild if changed)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /var/www/luna-blog/index-src/deploy/ops/autodeploy-index.sh
+TimeoutStartSec=1800
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6

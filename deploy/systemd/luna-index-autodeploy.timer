@@ -1,0 +1,11 @@
+[Unit]
+Description=FurinaIndex auto deploy timer (every 2 minutes)
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=2min
+AccuracySec=15s
+Unit=luna-index-autodeploy.service
+
+[Install]
+WantedBy=timers.target
