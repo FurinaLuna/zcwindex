@@ -74,3 +74,5 @@ sudo bash deploy/ops/deploy-index.sh      # 不带参数 = 在服务器就地构
 - `index-api` 的登录 session 存在内存里，容器重启后需要重新登录（这是原项目设计，未改）。
 - 原 `.env` 里的 Aiven 云数据库已不可用（主机 DNS 不解析），已改为本机独立 MySQL。
 - 证书由博客那套的 certbot 统一签发，`cli.furinaluna.top` 已包含在证书 SAN 里，无需单独配置。
+
+<!-- autodeploy: 自检标记 20261203-192421 -->
