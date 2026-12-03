@@ -48,11 +48,15 @@ async function fetchLoliconBatch() {
   const res = await http.get("https://api.lolicon.app/setu/v2", {
     params: { r18: 0, num: 20, size: "regular", excludeAI: true },
   });
-  const list = Array.isArray(res.data && res.data.data) ? res.data.data : [];
+  const body = res.data || {};
+  if (body.error) {
+    throw new Error("lolicon: " + body.error);
+  }
+  const list = Array.isArray(body.data) ? body.data : [];
   const withUrl = list.filter((item) => item && item.urls && item.urls.regular);
-  const landscape = withUrl.filter((item) => item.width >= 1200 && item.width >= item.height);
-  const usable = withUrl.filter((item) => item.width >= 800);
-  const chosen = landscape.length ? landscape : usable;
+  const wide = withUrl.filter((item) => item.width >= 1200 && item.width >= item.height * 1.05);
+  const squarish = withUrl.filter((item) => item.width >= 1000 && item.width >= item.height);
+  const chosen = wide.length >= 3 ? wide : squarish.length ? squarish : withUrl;
   return chosen.map((item) => item.urls.regular);
 }
 
@@ -62,11 +66,11 @@ async function fetchLoliconBatch() {
  */
 async function fetchSafebooruBatch() {
   const res = await http.get("https://safebooru.org/index.php", {
-    params: { page: "dapi", s: "post", q: "index", json: 1, limit: 60, tags: "landscape rating:safe" },
+    params: { page: "dapi", s: "post", q: "index", json: 1, limit: 100, tags: "landscape rating:safe" },
   });
   const list = Array.isArray(res.data) ? res.data : [];
   return list
-    .filter((item) => item && item.file_url && item.width >= 1600 && item.width >= item.height)
+    .filter((item) => item && item.file_url && item.width >= 1600 && item.width >= item.height * 1.2)
     .map((item) => item.file_url);
 }
 
@@ -112,7 +116,19 @@ async function fetchCdnBatch() {
  * @return {Promise<void>}
  */
 async function refillPool() {
-  const batches = [fetchLoliconBatch, fetchSafebooruBatch, fetchCdnBatch];
+  const batches = [
+    async () => {
+      // Lolicon 有频率限制，失败等几秒再试一次
+      try {
+        return await fetchLoliconBatch();
+      } catch (e) {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        return fetchLoliconBatch();
+      }
+    },
+    fetchSafebooruBatch,
+    fetchCdnBatch,
+  ];
   for (const batch of batches) {
     try {
       const urls = await batch();
