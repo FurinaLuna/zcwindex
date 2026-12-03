@@ -1,7 +1,7 @@
 node_modules
 **/node_modules
 dist
-build
+# build/ 是 vite 插件源码（build/chromeExtension.ts），不能忽略
 .git
 .gitignore
 *.log
