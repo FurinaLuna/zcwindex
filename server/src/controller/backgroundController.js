@@ -9,7 +9,10 @@ const { THIRD_PART_SERVICE_ERROR_CODE } = require("../exception/errorCode");
  * @param res
  */
 async function getRandomBackgroundApi(event, req, res) {
-  const result = await getRandomBackground();
+  // 手机上取竖图（yppp 的 /pe），电脑上取横图（/pc）
+  const ua = String((req && req.headers && req.headers["user-agent"]) || "");
+  const isMobile = /Mobile|Android|iPhone|iPad|iPod|HarmonyOS/i.test(ua);
+  const result = await getRandomBackground(isMobile);
   if (!result) {
     throw new MyError(THIRD_PART_SERVICE_ERROR_CODE);
   }
