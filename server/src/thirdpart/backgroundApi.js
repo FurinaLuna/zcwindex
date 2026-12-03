@@ -100,6 +100,27 @@ async function resolveRedirect(url, fallbackBase) {
 }
 
 /**
+ * yppp.net：精选二次元壁纸（官方图/高质量同人），302 到 cdn.yppp.net 的 webp 大图
+ * 数量约 450 张（id 1-450），每次请求随机给一张，所以这里多取几次攒一批
+ * @return {Promise<string[]>}
+ */
+async function fetchYpppBatch() {
+  const found = new Set();
+  for (let i = 0; i < 12; i++) {
+    try {
+      const url = await resolveRedirect("https://api.yppp.net/pc", "https://api.yppp.net");
+      if (url && /^https:\/\/.+\.(webp|jpg|jpeg|png)/i.test(url)) {
+        found.add(url);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    } catch (e) {
+      // 单个失败忽略
+    }
+  }
+  return Array.from(found);
+}
+
+/**
  * 国内 CDN 单图源（alcy / loliapi / xjh），作为兜底
  * @return {Promise<string[]>}
  */
@@ -131,6 +152,7 @@ async function fetchCdnBatch() {
 async function refillPool() {
   // Safebooru 有强制的 rating:safe，适合放在公开展示站点的第一位
   const batches = [
+    fetchYpppBatch,
     fetchSafebooruBatch,
     async () => {
       // Lolicon 有频率限制，失败等几秒再试一次
