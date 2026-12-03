@@ -1,6 +1,6 @@
 # FurinaIndex · 极客终端
 
-> 一个终端风格的浏览器主页：用命令完成搜索、听歌、待办、翻译、天气…把「导航站」做成可交互的 shell。
+> 一个终端风格的浏览器主页：用命令完成搜索、听歌、待办、翻译、导航空间…把「导航站」做成可交互的 shell。
 
 <p>
   <a href="https://cli.furinaluna.top"><img alt="Live" src="https://img.shields.io/badge/在线-cli.furinaluna.top-4fc08d" /></a>
