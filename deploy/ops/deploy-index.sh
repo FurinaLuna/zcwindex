@@ -28,7 +28,12 @@ TAG="${1:-}"
 cd "$ROOT"
 
 compose() {
-  docker compose -f "$COMPOSE_FILE" --env-file "$INDEX_ENV" --env-file "$IMAGES_ENV" "$@"
+  # images.env 只在镜像模式下存在；就地构建模式没有它，不能让 compose 报 "couldn't find env file"
+  local args=(-f "$COMPOSE_FILE" --env-file "$INDEX_ENV")
+  if [ -f "$IMAGES_ENV" ]; then
+    args+=(--env-file "$IMAGES_ENV")
+  fi
+  docker compose "${args[@]}" "$@"
 }
 
 # 探活：从现有网络里的临时容器 POST /api/user/current（200/401 都算服务活着）
