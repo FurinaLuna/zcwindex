@@ -76,3 +76,4 @@ sudo bash deploy/ops/deploy-index.sh      # 不带参数 = 在服务器就地构
 - 证书由博客那套的 certbot 统一签发，`cli.furinaluna.top` 已包含在证书 SAN 里，无需单独配置。
 
 <!-- autodeploy: 自检标记 20261203-192421 -->
+<!-- autodeploy 复检 192950 -->
