@@ -88,7 +88,11 @@ if [ -n "$TAG" ]; then
     sleep $((attempt * 10))
   done
   if [ "$ok" != "1" ]; then
-    echo "FAIL: 镜像拉取失败（GHCR 403/传播延迟，或未 docker login ghcr.io）"
+    echo "FAIL: 镜像拉取失败。常见原因："
+    echo "  1) 服务器未登录 GHCR（需要 read:packages 的 token）："
+    echo "     echo <PAT> | sudo docker login ghcr.io -u FurinaLuna --password-stdin"
+    echo "  2) 新推送的包还在传播（等 1-2 分钟重跑）"
+    echo "  3) 包是私有的且当前账号无权限（GitHub → Packages → 包设置里加权限或设为 public）"
     exit 1
   fi
 
