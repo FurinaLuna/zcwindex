@@ -5,7 +5,7 @@
 FROM node:20-bullseye AS web-build
 WORKDIR /app
 COPY package.json yarn.lock ./
-RUN npm install -g yarn@1.22.22 --silent \
+RUN (command -v yarn >/dev/null 2>&1 || npm install -g yarn@1.22.22 --silent) \
  && yarn install --frozen-lockfile --network-timeout 600000
 COPY . .
 RUN yarn build
@@ -20,7 +20,7 @@ EXPOSE 80
 FROM node:20-bullseye AS api
 WORKDIR /app/server
 COPY server/package.json server/yarn.lock ./
-RUN npm install -g yarn@1.22.22 --silent \
+RUN (command -v yarn >/dev/null 2>&1 || npm install -g yarn@1.22.22 --silent) \
  && yarn install --frozen-lockfile --production --network-timeout 600000
 COPY server/src ./src
 COPY server/db ./db
