@@ -79,7 +79,7 @@ async function fetchLoliconBatch() {
  */
 async function fetchSafebooruBatch() {
   const res = await http.get("https://safebooru.org/index.php", {
-    params: { page: "dapi", s: "post", q: "index", json: 1, limit: 100, tags: "landscape rating:safe" },
+    params: { page: "dapi", s: "post", q: "index", json: 1, limit: 100, tags: "1girl landscape rating:safe" },
   });
   const list = Array.isArray(res.data) ? res.data : [];
   return list
