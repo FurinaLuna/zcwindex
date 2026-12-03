@@ -21,17 +21,29 @@ const backgroundCommand: CommandType = {
   options: [],
   async action(options, terminal) {
     const { _ } = options;
-    let url = _[0];
-    if (_.length > 0) {
-      url = _[0];
-    }
+    let url = (_[0] ?? "").trim();
     const { setBackground } = useTerminalConfigStore();
     if (!url) {
       // 随机获取壁纸
-      const res = await myAxios.post("/background/get/random");
-      setBackground(res.data);
+      const res: any = await myAxios.post("/background/get/random");
+      const base = res?.data;
+      if (!base || typeof base !== "string") {
+        terminal.writeTextErrorResult("获取随机壁纸失败，请稍后重试");
+        return;
+      }
+      // 该接口每次都返回同一个跳转地址，浏览器会命中缓存导致看起来没换图；加随机参数强制换一张
+      url = base + (base.includes("?") ? "&" : "?") + "_r=" + Date.now();
+      setBackground(url);
+      terminal.writeTextSuccessResult("已切换随机壁纸（再执行一次 bg 可换一张）");
+      return;
+    }
+    if (url === "reset" || url === "black") {
+      setBackground("black");
+      terminal.writeTextSuccessResult("已恢复纯黑背景");
+      return;
     }
     setBackground(url);
+    terminal.writeTextSuccessResult("背景已切换");
   },
 };
 
