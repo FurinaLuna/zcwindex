@@ -254,7 +254,11 @@ const wrapperStyle = computed(() => {
     ...mainStyle.value,
   };
   if (background.startsWith("http")) {
-    style.background = `url(${background})`;
+    // 铺满视口：不重复、居中、按比例裁切铺满（否则大图会按原始尺寸从左上角截断）
+    style.backgroundImage = `url(${background})`;
+    style.backgroundSize = "cover";
+    style.backgroundPosition = "center";
+    style.backgroundRepeat = "no-repeat";
   } else {
     style.background = background;
   }
