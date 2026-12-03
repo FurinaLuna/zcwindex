@@ -43,13 +43,22 @@ const fanyiCommand: CommandType = {
       from,
       to,
     });
-    if (res?.code === 0) {
+    const transResult = res?.data?.trans_result;
+    if (res?.code === 0 && Array.isArray(transResult) && transResult.length > 0) {
       terminal.writeTextSuccessResult(
-        `翻译结果：${res.data.trans_result[0].dst}`
+        `翻译结果：${transResult.map((item: any) => item.dst).join("\n")}`
       );
-    } else {
-      terminal.writeTextErrorResult(res?.message ?? "翻译失败");
+      return;
     }
+    // 后端未配置百度翻译时，会把百度的错误码放在 data 里返回
+    const baiduMsg = res?.data?.error_msg;
+    if (baiduMsg) {
+      terminal.writeTextErrorResult(
+        "翻译服务不可用（" + baiduMsg + "），请在服务器 index.env 配置 BAIDU_FANYI_APPID / BAIDU_FANYI_KEY 后重启 index-api"
+      );
+      return;
+    }
+    terminal.writeTextErrorResult(res?.message ?? "翻译失败");
   },
 };
 

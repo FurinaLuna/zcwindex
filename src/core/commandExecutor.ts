@@ -40,8 +40,14 @@ export const doCommandExecute = async (
     await doCommandExecute(subText, terminal, command);
     return;
   }
-  // 执行命令
-  await doAction(command, parsedOptions, terminal, parentCommand);
+  // 执行命令（单个命令出错不应影响终端继续使用）
+  try {
+    await doAction(command, parsedOptions, terminal, parentCommand);
+  } catch (e: any) {
+    console.error("[command] 执行失败", text, e);
+    const message = e?.message ? String(e.message) : "未知错误";
+    terminal.writeTextErrorResult("命令执行出错：" + message);
+  }
 };
 
 /**

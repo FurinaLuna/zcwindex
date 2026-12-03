@@ -190,8 +190,13 @@ const doSubmitCommand = async () => {
   };
   // 记录当前命令，便于写入结果
   currentNewCommand = newCommand;
-  // 执行命令
-  await props.onSubmitCommand?.(inputText);
+  // 执行命令（异常也要走到下面的收尾逻辑，否则终端会一直卡在“运行中”）
+  try {
+    await props.onSubmitCommand?.(inputText);
+  } catch (e: any) {
+    console.error("[terminal] 命令执行异常", e);
+    writeTextErrorResult("命令执行异常，已恢复输入");
+  }
   // 添加输出（为空也要输出换行）
   outputList.value.push(newCommand);
   // 不为空字符串才算是有效命令
