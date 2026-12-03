@@ -5,9 +5,13 @@ set -euo pipefail
 ROOT="${INDEX_ROOT:-/var/www/luna-blog/index-src}"
 cd "$ROOT"
 
-echo "[1/4] 拉取最新代码"
-git fetch --prune origin
-git reset --hard origin/main
+echo "[1/4] 拉取最新代码（仓库属主是 deploy，root 执行时切回该用户）"
+GIT="git"
+if [ "$(id -u)" = "0" ] && id deploy >/dev/null 2>&1; then
+  GIT="sudo -n -u deploy git"
+fi
+$GIT fetch --prune origin
+$GIT reset --hard origin/main
 
 echo "[2/4] 构建镜像"
 docker compose -f deploy/docker-compose.yml --env-file deploy/index.env build
